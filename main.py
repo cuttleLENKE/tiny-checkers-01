@@ -66,7 +66,7 @@ def apply(b,mo):
  n[l]=p
  return n
 class AB(Exception):pass
-NN=[0];CAP=40000;DM=9
+NN=[0];CAP=20000;DM=8
 def srch(b,side,dep,al,be,ply,ex):
  NN[0]+=1
  if NN[0]>CAP:raise AB
