@@ -66,7 +66,7 @@ def apply(b,mo):
  n[l]=p
  return n
 class AB(Exception):pass
-NN=[0];CAP=20000;DM=8
+NN=[0];CAP=40000;DM=9
 def srch(b,side,dep,al,be,ply,ex):
  NN[0]+=1
  if NN[0]>CAP:raise AB
@@ -84,7 +84,7 @@ def srch(b,side,dep,al,be,ply,ex):
  return best
 def best(b,side):
  cp,qu=gen(b,side)
- ms=sorted(cp,key=len,reverse=True)+qu if cp else qu
+ ms=sorted(cp,key=len,reverse=True) if cp else qu
  if len(ms)==1:return ms[0]
  pv=None;bm=ms[0];NN[0]=0
  for d in range(2,DM+1):
