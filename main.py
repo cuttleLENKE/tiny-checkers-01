@@ -1,3 +1,4 @@
+# tiny-checkers v3
 import json,os,sys,urllib.request,urllib.error
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("MAKEFUN_ENV_URL is not set")
 F="abcdefgh"
@@ -93,16 +94,16 @@ def srch(b,side,dep,al,be,ply,ex=0):
     else:be=min(be,e[1])
     if al>=be:return e[1]
    tm=e[3]
- a0=al;best=-10**9;bm=None
+ a0=al;bv=-10**9;bm=None
  ms=od(b,ms,cp)
  if tm in ms:ms.remove(tm);ms.insert(0,tm)
  for m in ms:
   s=-srch(apply(b,m),-side,dep-1 if dep>0 else 0,-be,-al,ply+1)
-  if s>best:best=s;bm=m
-  if best>al:al=best
+  if s>bv:bv=s;bm=m
+  if bv>al:al=bv
   if al>=be:break
- if dep>0:TT[key]=(dep,best,1 if best>=be else 2 if best<=a0 else 0,bm)
- return best
+ if dep>0:TT[key]=(dep,bv,1 if bv>=be else 2 if bv<=a0 else 0,bm)
+ return bv
 def best(b,side):
  cp,qu=gen(b,side)
  ms=cp if cp else qu
