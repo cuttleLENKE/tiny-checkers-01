@@ -11,17 +11,20 @@ for s in range(32):
   if 0<=a<8 and 0<=b<8:ST[s][d]=a*4+b//2
   a,b=r+2*dr,c+2*dc
   if 0<=a<8 and 0<=b<8:JM[s][d]=a*4+b//2
-WM=[];WK=[];BM=[];BK=[]
-for s in range(32):
- r=s//4;c=(s%4)*2+(r&1)
- WM.append(100+(7-r)*3);BM.append(-100-r*3)
+def pv(v,i):
+ r=i//4;c=(i%4)*2+(r&1)
  k=6 if 2<=r<=5 and 2<=c<=5 else 0
- WK.append(300+k);BK.append(-300-k)
-T=[BK,BM,0,WM,WK]
+ if abs(v)==2:return 306+k
+ return 100+((7-r) if v>0 else r)*4+k
 def ev(b):
- t=0
+ t=0;n=0;d=0
  for i,v in enumerate(b):
-  if v:t+=T[v+2][i]
+  if v:
+   n+=1;p=pv(v,i)
+   if v>0:t+=p;d+=1
+   else:t-=p;d-=1
+ if n<=12:
+  g=13-n;t+=t*g//24+d*g*2
  return t
 def chain(b,s,l,m,p,cp,side,k):
  q=b[s];t=b[m]
@@ -66,36 +69,53 @@ def apply(b,mo):
  n[l]=p
  return n
 class AB(Exception):pass
-NN=[0];CAP=20000;DM=8
-def srch(b,side,dep,al,be,ply,ex):
+NN=[0];CAP=25000;TT={}
+def od(b,ms,cp):
+ if cp:return sorted(ms,key=len,reverse=True)
+ return sorted(ms,key=lambda m:pv(b[m[0]],m[-1])-pv(b[m[0]],m[0]),reverse=True)
+def srch(b,side,dep,al,be,ply,ex=0):
  NN[0]+=1
  if NN[0]>CAP:raise AB
  cp,qu=gen(b,side)
+ if dep<=0 and not cp:
+  if not qu:return -100000+ply
+  x,y=gen(b,-side)
+  return side*ev(b)+(len(qu)-len(x)-len(y))*2
  ms=cp if cp else qu
  if not ms:return -100000+ply
- if dep<=0:
-  if not cp or ex<=0:return side*ev(b)
- best=-10**9
+ tm=None
+ if dep>0:
+  key=(tuple(b),side);e=TT.get(key)
+  if e:
+   if e[0]>=dep:
+    if e[2]==0:return e[1]
+    if e[2]==1:al=max(al,e[1])
+    else:be=min(be,e[1])
+    if al>=be:return e[1]
+   tm=e[3]
+ a0=al;best=-10**9;bm=None
+ ms=od(b,ms,cp)
+ if tm in ms:ms.remove(tm);ms.insert(0,tm)
  for m in ms:
-  s=-srch(apply(b,m),-side,dep-1,-be,-al,ply+1,ex-1 if dep<=0 else ex)
-  if s>best:best=s
+  s=-srch(apply(b,m),-side,dep-1 if dep>0 else 0,-be,-al,ply+1)
+  if s>best:best=s;bm=m
   if best>al:al=best
   if al>=be:break
+ if dep>0:TT[key]=(dep,best,1 if best>=be else 2 if best<=a0 else 0,bm)
  return best
 def best(b,side):
  cp,qu=gen(b,side)
- ms=sorted(cp,key=len,reverse=True) if cp else qu
+ ms=cp if cp else qu
  if len(ms)==1:return ms[0]
- pv=None;bm=ms[0];NN[0]=0
- for d in range(2,DM+1):
+ TT.clear();NN[0]=0;bm=ms[0];ms=od(b,ms,cp)
+ for d in range(1,13):
   try:
-   o=[pv]+[m for m in ms if m!=pv] if pv else ms
    al=-10**9;cur=None
-   for m in o:
-    s=-srch(apply(b,m),-side,d-1,-10**9,-al,1,16)
+   for m in ms:
+    s=-srch(apply(b,m),-side,d-1,-10**9,-al,1)
     if s>al:al=s;cur=m
    if cur is None:break
-   pv=cur;bm=cur
+   bm=cur;ms.remove(cur);ms.insert(0,cur)
   except AB:
    break
  return bm
