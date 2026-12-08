@@ -13,7 +13,8 @@ for s in range(32):
   a,b=r+2*dr,c+2*dc
   if 0<=a<8 and 0<=b<8:JM[s][d]=a*4+b//2
 def pv(v,i):
- r=i//4;c=(i%4)*2+(r&1)
+ r=i//4
+ c=(i%4)*2+(r&1)
  k=6 if 2<=r<=5 and 2<=c<=5 else 0
  if abs(v)==2:return 306+k
  return 100+((7-r) if v>0 else r)*4+k
@@ -28,7 +29,8 @@ def ev(b):
   g=13-n;t+=t*g//24+d*g*2
  return t
 def chain(b,s,l,m,p,cp,side,k):
- q=b[s];t=b[m]
+ q=b[s]
+ t=b[m]
  b[s]=0;b[m]=0;b[l]=q
  if not k and (l>=28 if side<0 else l<4):
   cp.append(p+(l,));b[s]=q;b[m]=t;b[l]=0;return
@@ -43,7 +45,8 @@ def chain(b,s,l,m,p,cp,side,k):
  if not e:cp.append(p+(l,))
  b[s]=q;b[m]=t;b[l]=0
 def gen(b,side):
- cp=[];qu=[]
+ cp=[]
+ qu=[]
  for s in range(32):
   v=b[s]
   if v==0 or (v>0)!=(side>0):continue
@@ -70,7 +73,9 @@ def apply(b,mo):
  n[l]=p
  return n
 class AB(Exception):pass
-NN=[0];CAP=25000;TT={}
+NN=[0]
+CAP=25000
+TT={}
 def od(b,ms,cp):
  if cp:return sorted(ms,key=len,reverse=True)
  return sorted(ms,key=lambda m:pv(b[m[0]],m[-1])-pv(b[m[0]],m[0]),reverse=True)
@@ -108,6 +113,8 @@ def best(b,side):
  cp,qu=gen(b,side)
  ms=cp if cp else qu
  if len(ms)==1:return ms[0]
+ if len(TT)>1e5:
+  TT.clear()
  TT.clear();NN[0]=0;bm=ms[0];ms=od(b,ms,cp)
  for d in range(1,13):
   try:
